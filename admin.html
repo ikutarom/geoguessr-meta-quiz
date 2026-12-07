@@ -5,6 +5,12 @@ fetch(url).then(r=>r.json()).then(g=>{let ns=[...new Set(g.features.map(name).fi
 $('country').onchange=()=>{if(!$('label').value)$('label').value=$('country').value};
 $('file').onchange=()=>{img=$('file').files[0];if(img){$('preview').src=URL.createObjectURL(img);$('preview').hidden=false}};
 $('old').onchange=async()=>{try{rows=JSON.parse(await $('old').files[0].text());if(!Array.isArray(rows))throw 0;$('status').textContent=rows.length+'件読み込みました'}catch{$('status').textContent='questions.jsonを読み込めません'}};
+function checkReady(){
+ $('make').disabled=!( $('file').files.length && $('country').value && $('label').value.trim() );
+}
+$('file').addEventListener('change',checkReady);
+$('country').addEventListener('change',checkReady);
+$('label').addEventListener('input',checkReady);
 $('make').onclick=()=>{let c=$('country').value,l=$('label').value.trim();if(!c||!l||!img){$('status').textContent='画像・正解国・日本語国名を入力してください';return}let ext=(img.name.split('.').pop()||'jpg').toLowerCase().replace(/[^a-z0-9]/g,'')||'jpg',stem=c.replace(/[^A-Za-z0-9_-]/g,'_'),nums=rows.filter(x=>x.answer===c).map(x=>{let m=(x.image||'').match(/_(\d+)\./);return m?+m[1]:0}),n=Math.max(0,...nums)+1;imgname=stem+'_'+String(n).padStart(3,'0')+'.'+ext;let q={image:'images/'+imgname,answer:c,label:l};if($('memo').value.trim())q.memo=$('memo').value.trim();rows.push(q);json=new Blob([JSON.stringify(rows,null,2)],{type:'application/json'});$('summary').textContent=q.image+'\n正解：'+c+'（'+l+'）\n合計 '+rows.length+' 問';$('dj').disabled=$('di').disabled=false;$('status').textContent='作成できました。下の2ファイルを保存してください'};
 function save(blob,n){let u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=n;a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)}
 $('dj').onclick=()=>json&&save(json,'questions.json');$('di').onclick=()=>img&&save(img,imgname);
