@@ -1,104 +1,11 @@
-<!doctype html>
-<html lang="ja">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>GeoGuessr Meta Quiz</title>
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-<style>
-:root{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#202124;background:#f5f6f7}
-*{box-sizing:border-box}
-html,body{margin:0;width:100%;height:100%;overflow:hidden}
-#app{height:100dvh;max-width:760px;margin:auto;padding:env(safe-area-inset-top) 12px env(safe-area-inset-bottom);display:flex;flex-direction:column;gap:8px}
-header{height:34px;flex:none;display:flex;align-items:center;justify-content:space-between;font-weight:700}
-#photo{height:clamp(150px,27vh,230px);flex:none;border-radius:12px;background:#e4e8ec;display:flex;align-items:center;justify-content:center;text-align:center;padding:12px;overflow:hidden}
-#photo .sub{font-size:12px;color:#65717c;margin-top:6px}
-#map{flex:1;min-height:180px;border:1px solid #cbd0d5;border-radius:12px;overflow:hidden;background:#cfeaf5;touch-action:pan-x pan-y}
-.leaflet-container{font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#cfeaf5}
-.leaflet-control-attribution{font-size:9px!important}
-#status{height:34px;flex:none;display:flex;align-items:center;justify-content:center;text-align:center;font-weight:700}
-.controls{height:52px;flex:none;display:grid;grid-template-columns:1fr 1fr;gap:10px}
-button{border:0;border-radius:12px;font-size:16px;font-weight:700;background:#1769d2;color:white}
-button:disabled{background:#cbd1d8;color:#727980}
-</style>
-</head>
-<body>
-<div id="app">
-<header><span>世界のメタクイズ</span><span id="counter">1 / 3</span></header>
-<section id="photo"><div><div id="question" style="font-size:19px;font-weight:700">メタ写真の表示エリア</div><div class="sub">写真登録機能は次の段階で追加します</div></div></section>
-<div id="map" aria-label="世界地図"></div>
-<div id="status">地図から国を選択してください</div>
-<div class="controls">
-<button id="guess" disabled>Guess</button>
-<button id="next" disabled>次の問題</button>
-</div>
-</div>
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script>
-const questions=[
- {meta:"例題 1：右側通行・黄色いナンバープレート",answer:"Ghana",label:"ガーナ"},
- {meta:"例題 2：左側通行・独特な電柱メタ",answer:"Japan",label:"日本"},
- {meta:"例題 3：乾燥した大地・道路標識メタ",answer:"Australia",label:"オーストラリア"}
-];
-const map=L.map('map',{zoomControl:false,worldCopyJump:false,minZoom:1,maxZoom:9,zoomSnap:.25});
-L.control.zoom({position:'bottomright'}).addTo(map);
-map.setView([20,0],1.35);
-let geoLayer=null,selected=null,answered=false,index=0;
-const guessBtn=document.getElementById('guess'),nextBtn=document.getElementById('next');
-const statusEl=document.getElementById('status'),questionEl=document.getElementById('question');
-function featureName(f){const p=f.properties||{};return p.ADMIN||p.name||p.NAME||p.name_en||''}
-function styleFeature(f){
- const name=featureName(f),q=questions[index];
- let fill='#edf2c8';
- if(answered&&name===q.answer) fill='#35b66a';
- else if(selected===f) fill=answered?'#e7a0a0':'#ef5350';
- return {color:'#59616a',weight:.65,opacity:1,fillColor:fill,fillOpacity:.95};
-}
-function refresh(){if(geoLayer)geoLayer.setStyle(styleFeature)}
-function choose(f,layer){
- if(answered)return;
- selected=f;
- geoLayer.setStyle(styleFeature);
- guessBtn.disabled=false;
- const name=featureName(f);
- statusEl.textContent='選択中：'+name+'（Guessで回答）';
-}
-function loadQuestion(){
- selected=null;answered=false;
- questionEl.textContent=questions[index].meta;
- document.getElementById('counter').textContent=(index+1)+' / '+questions.length;
- statusEl.textContent='地図から国を選択してください';
- guessBtn.disabled=true;nextBtn.disabled=true;
- if(geoLayer)geoLayer.setStyle(styleFeature);
-}
-guessBtn.addEventListener('click',()=>{
- if(!selected||answered)return;
- answered=true;
- const chosen=featureName(selected),correct=questions[index].answer;
- refresh();
- if(chosen===correct){
-  statusEl.textContent='正解。（'+questions[index].label+'）';
- }else{
-  statusEl.textContent='正解は '+questions[index].label+'（'+correct+'）';
- }
- guessBtn.disabled=true;nextBtn.disabled=false;
-});
-nextBtn.addEventListener('click',()=>{
- index=(index+1)%questions.length;
- loadQuestion();
- map.setView([20,0],1.35);
-});
-fetch('https://raw.githubusercontent.com/datasets/geo-countries/master/data/countries.geojson')
- .then(r=>{if(!r.ok)throw new Error('地図データを取得できません');return r.json()})
- .then(data=>{
-  geoLayer=L.geoJSON(data,{
-   style:styleFeature,
-   onEachFeature:(f,l)=>l.on('click',()=>choose(f,l))
-  }).addTo(map);
-  map.fitBounds(geoLayer.getBounds(),{padding:[5,5]});
-  loadQuestion();
- })
- .catch(err=>{statusEl.textContent='地図データの読み込みに失敗しました。通信環境を確認してください。';console.error(err)});
-</script>
-</body>
-</html>
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>GeoGuessr Meta Quiz</title><link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"><style>*{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;font-family:-apple-system,sans-serif;background:#f5f6f7;color:#222}#app{height:100dvh;max-width:760px;margin:auto;padding:env(safe-area-inset-top) 12px env(safe-area-inset-bottom);display:flex;flex-direction:column;gap:8px}header{height:34px;flex:none;display:flex;justify-content:space-between;align-items:center;font-weight:700}#photo{height:clamp(150px,27vh,230px);flex:none;border-radius:12px;background:#e4e8ec;display:flex;align-items:center;justify-content:center;overflow:hidden;padding:8px}#photo img{width:100%;height:100%;object-fit:contain}#map{flex:1;min-height:180px;border:1px solid #cbd0d5;border-radius:12px;overflow:hidden;background:#cfeaf5}.leaflet-container{background:#cfeaf5}#status{height:34px;flex:none;display:flex;align-items:center;justify-content:center;text-align:center;font-weight:700}.controls{height:52px;flex:none;display:grid;grid-template-columns:1fr 1fr;gap:10px}button{border:0;border-radius:12px;font-size:16px;font-weight:700;background:#1769d2;color:white}button:disabled{background:#cbd1d8;color:#727980}</style></head><body><div id="app"><header><span>世界のメタクイズ</span><span id="counter">読み込み中</span></header><section id="photo">問題画像</section><div id="map"></div><div id="status">読み込み中…</div><div class="controls"><button id="guess" disabled>Guess</button><button id="next" disabled>次の問題</button></div></div><script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script><script>
+const GEO='https://raw.githubusercontent.com/datasets/geo-countries/master/data/countries.geojson';let qs=[],i=0,layer=null,sel=null,done=false;const $=id=>document.getElementById(id),gb=$('guess'),nb=$('next'),st=$('status');
+function nm(f){let p=f.properties||{};return p.ADMIN||p.name||p.NAME||p.name_en||''}
+function sty(f){let c='#edf2c8';if(done&&nm(f)===qs[i].answer)c='#35b66a';else if(sel===f)c='#ef5350';return{color:'#59616a',weight:.65,fillColor:c,fillOpacity:.95}}
+function draw(){if(layer)layer.setStyle(sty)}
+function load(){sel=null;done=false;gb.disabled=nb.disabled=true;$('counter').textContent=(i+1)+' / '+qs.length;let q=qs[i],ph=$('photo');ph.innerHTML='';let im=document.createElement('img');im.src=q.image;im.alt='問題画像';im.onerror=()=>ph.textContent='画像を読み込めません：'+q.image;ph.appendChild(im);st.textContent='地図から国を選択してください';draw()}
+gb.onclick=()=>{if(!sel||done)return;done=true;draw();let q=qs[i],c=nm(sel);st.textContent=c===q.answer?'正解。（'+q.label+'）':'正解は '+q.label+'（'+q.answer+'）';gb.disabled=true;nb.disabled=false};
+nb.onclick=()=>{i=(i+1)%qs.length;load();map.setView([20,0],1.35)};
+const map=L.map('map',{zoomControl:false,minZoom:1,maxZoom:9,zoomSnap:.25});L.control.zoom({position:'bottomright'}).addTo(map);map.setView([20,0],1.35);
+Promise.all([fetch(GEO).then(r=>r.json()),fetch('questions.json').then(r=>{if(!r.ok)throw Error();return r.json()})]).then(([geo,data])=>{qs=data.filter(q=>q.image&&q.answer&&q.label);if(!qs.length)throw Error('問題なし');for(let j=qs.length-1;j>0;j--){let k=Math.floor(Math.random()*(j+1));[qs[j],qs[k]]=[qs[k],qs[j]]}layer=L.geoJSON(geo,{style:sty,onEachFeature:(f,l)=>l.on('click',()=>{if(done)return;sel=f;draw();gb.disabled=false;st.textContent='選択中：'+nm(f)+'（Guessで回答）'})}).addTo(map);map.fitBounds(layer.getBounds(),{padding:[5,5]});load()}).catch(e=>{st.textContent='問題データを読み込めません。questions.jsonとimagesフォルダを確認してください。';console.error(e)});
+</script></body></html>
