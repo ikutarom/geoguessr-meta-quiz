@@ -1,1 +1,8 @@
-[]
+[
+  {
+    "image": "images/New_Zealand_001.jpeg",
+    "answer": "New Zealand",
+    "label": "ニュージーランド",
+    "memo": "折れ曲がった平板に赤テープ"
+  }
+]
