@@ -11,16 +11,15 @@
 html,body{margin:0;width:100%;height:100%;overflow:hidden}
 #app{height:100dvh;max-width:760px;margin:auto;padding:env(safe-area-inset-top) 12px env(safe-area-inset-bottom);display:flex;flex-direction:column;gap:8px}
 header{height:34px;flex:none;display:flex;align-items:center;justify-content:space-between;font-weight:700}
-#photo{height:clamp(105px,20vh,170px);flex:none;border-radius:12px;background:#e4e8ec;display:flex;align-items:center;justify-content:center;text-align:center;padding:12px;overflow:hidden}
+#photo{height:clamp(150px,27vh,230px);flex:none;border-radius:12px;background:#e4e8ec;display:flex;align-items:center;justify-content:center;text-align:center;padding:12px;overflow:hidden}
 #photo .sub{font-size:12px;color:#65717c;margin-top:6px}
-#map{flex:1;min-height:180px;border:1px solid #cbd0d5;border-radius:12px;overflow:hidden;background:#fff;touch-action:pan-x pan-y}
-.leaflet-container{font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff}
+#map{flex:1;min-height:180px;border:1px solid #cbd0d5;border-radius:12px;overflow:hidden;background:#cfeaf5;touch-action:pan-x pan-y}
+.leaflet-container{font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#cfeaf5}
 .leaflet-control-attribution{font-size:9px!important}
 #status{height:34px;flex:none;display:flex;align-items:center;justify-content:center;text-align:center;font-weight:700}
 .controls{height:52px;flex:none;display:grid;grid-template-columns:1fr 1fr;gap:10px}
 button{border:0;border-radius:12px;font-size:16px;font-weight:700;background:#1769d2;color:white}
 button:disabled{background:#cbd1d8;color:#727980}
-#hint{height:18px;flex:none;text-align:center;font-size:11px;color:#6b737b}
 </style>
 </head>
 <body>
@@ -33,7 +32,6 @@ button:disabled{background:#cbd1d8;color:#727980}
 <button id="guess" disabled>Guess</button>
 <button id="next" disabled>次の問題</button>
 </div>
-<div id="hint">地図をドラッグ・ピンチで移動／拡大できます</div>
 </div>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
@@ -49,13 +47,12 @@ let geoLayer=null,selected=null,answered=false,index=0;
 const guessBtn=document.getElementById('guess'),nextBtn=document.getElementById('next');
 const statusEl=document.getElementById('status'),questionEl=document.getElementById('question');
 function featureName(f){const p=f.properties||{};return p.ADMIN||p.name||p.NAME||p.name_en||''}
-function featureCode(f){const p=f.properties||{};return p.ISO_A3||p.iso_a3||p.ADM0_A3||p.ISO_A3_EH||''}
 function styleFeature(f){
  const name=featureName(f),q=questions[index];
- let fill='#fff';
+ let fill='#edf2c8';
  if(answered&&name===q.answer) fill='#35b66a';
  else if(selected===f) fill=answered?'#e7a0a0':'#ef5350';
- return {color:'#59616a',weight:.65,opacity:1,fillColor:fill,fillOpacity:fill==='#fff'?1:.9};
+ return {color:'#59616a',weight:.65,opacity:1,fillColor:fill,fillOpacity:.95};
 }
 function refresh(){if(geoLayer)geoLayer.setStyle(styleFeature)}
 function choose(f,layer){
